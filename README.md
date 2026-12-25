@@ -91,7 +91,8 @@ minecraft/
 │   ├── gen_textures.py         # procedural pixel-art generator (Pillow)
 │   ├── gen_sounds.py           # WAV synth; OGG via ffmpeg if available
 │   ├── sync_assets.ps1         # copies shared-assets into both editions
-│   └── package_mcaddon.ps1     # repackages bedrock/ChristmasPack.mcaddon
+│   ├── package_mcaddon.ps1     # repackages bedrock/ChristmasPack.mcaddon
+│   └── cleanup_bedrock_packs.ps1  # removes stale installed Bedrock packs + world refs
 ├── bedrock/
 │   ├── ChristmasPack_BP/       # behavior pack (items, block, entities, recipes, scripts/main.js)
 │   ├── ChristmasPack_RP/       # resource pack (textures, attachable, entity models, lang)
@@ -114,6 +115,7 @@ cd java-fabric
 **Bedrock**
 - Scripts live in `bedrock/ChristmasPack_BP/scripts/main.js` (plain JS, no bundler needed — imports `@minecraft/server`).
 - After editing packs: `pwsh tools/package_mcaddon.ps1` to rebuild `ChristmasPack.mcaddon`.
+- If an old installed pack shadows a new import, run `pwsh tools/cleanup_bedrock_packs.ps1` (dry run by default); add `-Execute` to move matching `com.mojang` behavior/resource pack folders to the Recycle Bin and clean stale world pack references (original world JSON files are backed up to `%TEMP%\xmas-bedrock-cleanup-backup-*`; add `-PermanentDelete` to skip the Recycle Bin).
 
 **Assets**
 ```powershell
