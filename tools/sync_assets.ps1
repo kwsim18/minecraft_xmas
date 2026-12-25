@@ -13,6 +13,7 @@ $dirs = @(
     (Join-Path $rpTex "entity"),
     (Join-Path $javaAssets "textures\item"),
     (Join-Path $javaAssets "textures\block"),
+    (Join-Path $javaAssets "textures\entity"),
     (Join-Path $javaAssets "textures\entity\equipment\humanoid"),
     (Join-Path $root "bedrock\ChristmasPack_BP"),
     (Join-Path $root "bedrock\ChristmasPack_RP")
@@ -28,6 +29,10 @@ $copies = @(
     @("$tex\santa_jetpack.png", "$javaAssets\textures\item\santa_jetpack.png"),
     @("$tex\santa_jetpack_layer.png", "$rpTex\entity\santa_jetpack.png"),
     @("$tex\santa_jetpack_layer.png", "$javaAssets\textures\entity\equipment\humanoid\santa_jetpack.png"),
+    @("$tex\sleigh_bell.png", "$rpTex\items\sleigh_bell.png"),
+    @("$tex\sleigh_bell.png", "$javaAssets\textures\item\sleigh_bell.png"),
+    @("$tex\flying_sleigh.png", "$rpTex\entity\flying_sleigh.png"),
+    @("$tex\flying_sleigh.png", "$javaAssets\textures\entity\flying_sleigh.png"),
     @("$tex\pack_icon.png", "$root\bedrock\ChristmasPack_BP\pack_icon.png"),
     @("$tex\pack_icon.png", "$root\bedrock\ChristmasPack_RP\pack_icon.png"),
     @("$tex\pack_icon.png", "$javaAssets\icon.png")

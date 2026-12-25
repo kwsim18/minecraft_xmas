@@ -1,5 +1,7 @@
 item.xmas.candy_blaster=Candy Blaster
 item.xmas.santa_jetpack=Santa Jetpack
+item.xmas.sleigh_bell=Sleigh Bell
+entity.xmas:flying_sleigh.name=Santa's Sleigh
 tile.xmas:gift_block.name=Mystery Gift Block
 pack.name=Christmas Pack BP
-pack.description=Candy Blaster, Mystery Gift Block and Santa Jetpack (behavior pack)
+pack.description=Candy Blaster, Mystery Gift Block, Santa Jetpack and Flying Sleigh (behavior pack)

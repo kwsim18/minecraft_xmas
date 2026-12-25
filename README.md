@@ -7,6 +7,7 @@ A Christmas gift pack for **both** Minecraft editions, built from one shared spe
 | 🍬 Candy Blaster | `xmas:candy_blaster` | Hitscan wand: 20-block range, 4 damage, 0.5 s cooldown, particle beam + firework sound |
 | 🎁 Mystery Gift Block | `xmas:gift_block` | Breakable present: weighted loot (55 / 28 / 12 / 5), fireworks on rare+, 8 % **Krampus** mini-boss wave |
 | 🚀 Santa Jetpack | `xmas:santa_jetpack` | Chestplate: sneak + airborne → vertical boost (0.12 / 2 ticks, capped at 0.45 b/t), snowflake trail |
+| 🛷 Santa's Flying Sleigh | `xmas:sleigh_bell` → `xmas:flying_sleigh` | 2-seat conjured mount: look direction steers in 3D (0.55 b/t cruise), dismount grants Slow Falling, sleigh vanishes after the last rider leaves; 40-tick cooldown |
 
 Verified targets (Dec 2026):
 - **Bedrock Edition 26.71** — Script API `@minecraft/server` 2.12.0 (stable, Scripting V2 custom components)
@@ -21,7 +22,7 @@ Ready-to-install files live in [`dist/`](dist/):
 | File | Edition | Notes |
 |---|---|---|
 | [`dist/ChristmasPack.mcaddon`](dist/ChristmasPack.mcaddon) | Bedrock 26.71 | Contains both the Behavior Pack and Resource Pack |
-| [`dist/xmas-1.0.0.jar`](dist/xmas-1.0.0.jar) | Java 26.4.1 (Fabric) | Requires Fabric Loader + Fabric API |
+| [`dist/xmas-1.1.0.jar`](dist/xmas-1.1.0.jar) | Java 26.4.1 (Fabric) | Requires Fabric Loader + Fabric API |
 
 ---
 
@@ -37,7 +38,7 @@ Ready-to-install files live in [`dist/`](dist/):
 
 1. **Install Fabric Loader 0.20.1** for Minecraft 26.4.1: run the installer from https://fabricmc.net/use/installer/ and select *Minecraft 26.4.1*.
 2. **Download the two mods:**
-   - [`dist/xmas-1.0.0.jar`](dist/xmas-1.0.0.jar) — this mod
+   - [`dist/xmas-1.1.0.jar`](dist/xmas-1.1.0.jar) — this mod
    - **Fabric API** `0.170.x+26.4.1` from https://modrinth.com/mod/fabric-api/versions?g=26.4.1
 3. **Put both `.jar` files into your `mods` folder** (create it if missing):
    - Windows: `%APPDATA%\.minecraft\mods`
@@ -54,6 +55,7 @@ Ready-to-install files live in [`dist/`](dist/):
 | Candy Blaster | `DGD` / ` S ` / ` S ` | D = red dye, G = gold ingot, S = stick |
 | Mystery Gift Block | `PPP` / `PRP` / `PPP` | P = oak planks, R = red dye |
 | Santa Jetpack | `IRI` / `IFI` / `F F` | I = iron ingot, R = redstone, F = firework rocket |
+| Sleigh Bell | ` G ` / `GGG` / ` S ` | G = gold ingot, S = stick |
 
 ## Gameplay details (parity contract — `shared-assets/spec.json`)
 
@@ -68,6 +70,8 @@ Ready-to-install files live in [`dist/`](dist/):
 
 **Santa Jetpack** — worn in the chest slot; while sneaking and airborne (not flying/gliding/on ground) you get a vertical boost every 2 ticks, clamped at 0.45 blocks/tick; snowflake particles + boost sound. Armor: chest defense 6, 240 durability.
 
+**Sleigh Bell / Santa's Flying Sleigh** — right-click (not sneaking) to conjure `xmas:flying_sleigh` under you and mount it; 40-tick summon cooldown. Point where you want to go: the sleigh accelerates smoothly along your view direction (including up/down) to 0.55 blocks/tick with no gravity, colliding with terrain. Seat 0 is the pilot; a second player can right-click the sleigh to ride as passenger. Sneak to dismount — an airborne dismount grants Slow Falling (10 s); once the last rider leaves, the sleigh lingers 10 ticks, puffs snow, and vanishes.
+
 ---
 
 ## Repository layout
@@ -78,10 +82,10 @@ minecraft/
 ├── README.md
 ├── dist/                       # ready-to-install release artifacts
 │   ├── ChristmasPack.mcaddon   #   ← Bedrock
-│   └── xmas-1.0.0.jar          #   ← Java (Fabric)
+│   └── xmas-1.1.0.jar          #   ← Java (Fabric)
 ├── shared-assets/
 │   ├── spec.json               # single source of truth: loot weights, recipes, tuning
-│   ├── textures/               # generated 16x16 PNGs + 64x32 armor layer + pack icon
+│   ├── textures/               # generated item/block/entity PNGs + armor layer + pack icon
 │   └── sounds/                 # generated WAVs (Ogg step needs ffmpeg — optional)
 ├── tools/
 │   ├── gen_textures.py         # procedural pixel-art generator (Pillow)
@@ -89,11 +93,11 @@ minecraft/
 │   ├── sync_assets.ps1         # copies shared-assets into both editions
 │   └── package_mcaddon.ps1     # repackages bedrock/ChristmasPack.mcaddon
 ├── bedrock/
-│   ├── ChristmasPack_BP/       # behavior pack (items, block, recipes, scripts/main.js)
-│   ├── ChristmasPack_RP/       # resource pack (textures, attachable, lang)
+│   ├── ChristmasPack_BP/       # behavior pack (items, block, entities, recipes, scripts/main.js)
+│   ├── ChristmasPack_RP/       # resource pack (textures, attachable, entity models, lang)
 │   └── ChristmasPack.mcaddon   # ← Bedrock artifact
-└── java-fabric/                # Fabric mod source (Gradle project)
-    └── build/libs/xmas-1.0.0.jar   # ← Java artifact (after `gradlew build`)
+└── java-fabric/                # Fabric mod source (Gradle project; src/main + src/client)
+    └── build/libs/xmas-1.1.0.jar   # ← Java artifact (after `gradlew build`)
 ```
 
 ## Development
@@ -102,7 +106,7 @@ minecraft/
 ```powershell
 $env:JAVA_HOME="C:\Users\kwsim\.jdks\jdk-25.0.5.1+2"   # JDK 25 required by Loom 1.20
 cd java-fabric
-.\gradlew build        # → build/libs/xmas-1.0.0.jar
+.\gradlew build        # → build/libs/xmas-1.1.0.jar
 .\gradlew runClient    # dev client with the mod
 .\gradlew runServer    # dev server (run/eula.txt already accepted)
 ```
@@ -121,11 +125,12 @@ Custom sound effects are stubbed: WAVs exist in `shared-assets/sounds/`; v1 uses
 ## Verified so far
 
 - Bedrock: all JSON validated, `main.js` syntax-checked, `.mcaddon` packaged (in-game test still recommended — see checklist below).
-- Java: `gradlew build` ✅ · dev-server smoke test ✅ (`xmas 1.0.0` loaded, `setblock xmas:gift_block` OK, `give` parses `xmas:candy_blaster` / `xmas:santa_jetpack`) · all 12 resource JSONs validated.
+- Java: `gradlew build` ✅ · dev-server smoke test ✅ (`xmas 1.1.0` loaded, `setblock xmas:gift_block` OK, `/summon xmas:flying_sleigh` OK, `sleigh_bell` item parses, spawned sleigh auto-vanishes when empty) · all resource JSONs validated.
 
 ### In-game test checklist (both editions)
 
 1. `/give @s xmas:candy_blaster` → shoot a mob: 2 hearts damage, 0.5 s cooldown, visible beam, sound.
 2. Place + break 15–20 `xmas:gift_block` → drops match tiers, fireworks on rare+, boss wave at ~8 % (title + Krampus) with bonus drop on kill.
-3. Craft all three recipes from the recipe book.
+3. Craft all four recipes from the recipe book.
 4. Wear the jetpack, jump + hold sneak → you rise to the cap; particles + sound; jetpack renders on your back.
+5. Use `xmas:sleigh_bell` → Santa's Sleigh appears and mounts you; look up/down/left/right to fly in any direction; a second player right-clicks to board; sneak to dismount → Slow Falling if airborne, sleigh puffs snow and vanishes ~0.5 s later; bell cooldown ~2 s.

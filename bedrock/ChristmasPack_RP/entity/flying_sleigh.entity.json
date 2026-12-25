@@ -1,0 +1,18 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "xmas:flying_sleigh",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/entity/flying_sleigh"
+      },
+      "geometry": {
+        "default": "geometry.xmas.flying_sleigh"
+      },
+      "render_controllers": ["controller.render.xmas_flying_sleigh"]
+    }
+  }
+}

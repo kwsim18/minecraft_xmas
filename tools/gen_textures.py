@@ -6,6 +6,8 @@ Outputs (shared-assets/textures/):
   gift_block.png             16x16  block texture
   santa_jetpack.png          16x16  item icon
   santa_jetpack_layer.png    64x32  armor layer sheet (Java equipment + Bedrock attachable)
+  sleigh_bell.png            16x16  item icon
+  flying_sleigh.png          128x128 sleigh box-UV atlas (Bedrock entity + Java model)
   pack_icon.png              128x128 pack icon (both editions)
 """
 from pathlib import Path
@@ -26,12 +28,13 @@ GOLD = (242, 201, 76, 255)      # #F2C94C
 DARK_GOLD = (199, 154, 46, 255) # #C79A2E
 GREEN = (27, 122, 61, 255)      # #1B7A3D
 STRAP = (64, 44, 32, 255)       # dark brown strap
+RUNNER = (52, 52, 60, 255)      # dark iron runner
 TRANSPARENT = (0, 0, 0, 0)
 
 PALETTE = {
     "O": OUTLINE, "R": RED, "r": DARK_RED, "d": DEEP_RED,
     "W": WHITE, "w": LIGHT_GRAY, "G": GOLD, "g": DARK_GOLD,
-    "E": GREEN, "B": STRAP, ".": TRANSPARENT,
+    "E": GREEN, "B": STRAP, "K": RUNNER, ".": TRANSPARENT,
 }
 
 
@@ -165,6 +168,103 @@ def make_jetpack_layer():
     return img
 
 
+# ---- sleigh bell (16x16, transparent background) -------------------------------
+def make_sleigh_bell():
+    img = Image.new("RGBA", (16, 16), TRANSPARENT)
+    px = img.load()
+
+    def rect(x0, y0, x1, y1, c):
+        for y in range(y0, y1 + 1):
+            for x in range(x0, x1 + 1):
+                if 0 <= x < 16 and 0 <= y < 16:
+                    px[x, y] = c
+
+    # red ribbon bow + gold hanger
+    rect(6, 1, 9, 2, RED)
+    rect(5, 2, 6, 3, DARK_RED)
+    rect(9, 2, 10, 3, DARK_RED)
+    rect(7, 3, 8, 4, DARK_GOLD)
+
+    # gold bell dome
+    for y, half in ((5, 2), (6, 3), (7, 4), (8, 5), (9, 5), (10, 5)):
+        rect(7 - half, y, 8 + half, y, GOLD)
+
+    # white highlight on upper-left, dark gold shade on right
+    px[5, 6] = WHITE
+    px[6, 5] = WHITE
+    px[5, 7] = WHITE
+    rect(11, 7, 11, 10, DARK_GOLD)
+    rect(12, 9, 12, 10, DARK_GOLD)
+
+    # rim + clapper
+    rect(2, 11, 13, 12, DARK_GOLD)
+    rect(3, 11, 8, 11, GOLD)
+    rect(7, 13, 8, 14, DARK_GOLD)
+
+    return add_outline(img)
+
+
+# ---- flying sleigh texture atlas (128x128) ------------------------------------
+# Boxes are (name, origin[x, y, z], size[w, h, d], colour) in model pixels.
+# Model space: +x right, +y up, -z forward (front of sleigh). Entity origin is
+# the bottom centre. Keep these boxes identical in Bedrock geometry JSON and
+# Java FlyingSleighModel.
+SLEIGH_TEXTURE_SIZE = 128
+SLEIGH_BOX_COLOURS = {
+    "red": RED,
+    "dark_red": DARK_RED,
+    "deep_red": DEEP_RED,
+    "gold": GOLD,
+    "white": WHITE,
+    "runner": RUNNER,
+}
+SLEIGH_BOX_DEFS = [
+    ("body",      [-6, 5, -10], [12, 4, 20], "red"),
+    ("front_trim", [-6, 9, -12], [12, 2, 2], "gold"),
+    ("backrest",  [-6, 9, 8],   [12, 6, 2],  "dark_red"),
+    ("cushion",   [-5, 9, -8],  [10, 1, 16], "white"),
+    ("rail",      [-7, 9, -9],  [1, 2, 18],  "gold"),
+    ("runner",    [-7, 0, -13], [1, 1, 26],  "runner"),
+    ("strut",     [-7, 1, -9],  [1, 4, 1],   "gold"),
+]
+
+
+def pack_sleigh_uvs():
+    """Shelf-pack unique boxes and return (uv_by_name, total_size, rects)."""
+    size = SLEIGH_TEXTURE_SIZE
+    uvs = {}
+    rects = []
+    x, y, row_h = 2, 2, 0
+    for name, _origin, dim, _colour in SLEIGH_BOX_DEFS:
+        w, h, d = dim
+        # Box UV footprint is (2d + 2w) wide and (d + h) tall.
+        fw, fh = 2 * d + 2 * w, d + h
+        if x + fw > size - 2:
+            x = 2
+            y += row_h + 2
+            row_h = 0
+        uvs[name] = (x, y)
+        rects.append((name, x, y, fw, fh))
+        x += fw + 2
+        row_h = max(row_h, fh)
+    if y + row_h > size - 2:
+        raise ValueError("sleigh texture atlas overflow")
+    return uvs, rects
+
+
+def make_flying_sleigh_texture():
+    uvs, rects = pack_sleigh_uvs()
+    colours = {name: SLEIGH_BOX_COLOURS[c] for name, _o, _d, c in SLEIGH_BOX_DEFS}
+    img = Image.new("RGBA", (SLEIGH_TEXTURE_SIZE, SLEIGH_TEXTURE_SIZE), TRANSPARENT)
+    px = img.load()
+    for name, x, y, fw, fh in rects:
+        c = colours[name]
+        for py in range(y, y + fh):
+            for pxx in range(x, x + fw):
+                px[pxx, py] = c
+    return img, uvs
+
+
 # ---- pack icon (128x128) -------------------------------------------------------
 def make_pack_icon(gift_img):
     return gift_img.resize((128, 128), Image.Resampling.NEAREST)
@@ -173,11 +273,17 @@ def make_pack_icon(gift_img):
 # ---- main ----------------------------------------------------------------------
 def main():
     gift = make_gift_block()
+    sleigh_img, sleigh_uvs = make_flying_sleigh_texture()
+    for name, (u, v) in sleigh_uvs.items():
+        _n, _o, dim, _c = next(b for b in SLEIGH_BOX_DEFS if b[0] == name)
+        print(f"sleigh uv {name}: [{u}, {v}] size={dim}")
     outputs = {
         "gift_block.png": gift,
         "candy_blaster.png": make_candy_blaster(),
         "santa_jetpack.png": make_santa_jetpack(),
         "santa_jetpack_layer.png": make_jetpack_layer(),
+        "sleigh_bell.png": make_sleigh_bell(),
+        "flying_sleigh.png": sleigh_img,
         "pack_icon.png": make_pack_icon(gift),
     }
     for name, img in outputs.items():

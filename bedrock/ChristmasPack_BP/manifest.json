@@ -2,22 +2,22 @@
   "format_version": 2,
   "header": {
     "name": "Christmas Pack BP",
-    "description": "Candy Blaster, Mystery Gift Block and Santa Jetpack — behavior pack (xmas)",
+    "description": "Candy Blaster, Mystery Gift Block, Santa Jetpack and Flying Sleigh — behavior pack (xmas)",
     "uuid": "6f3a1c2e-8b4d-4e5f-9a6b-7c8d9e0f1a2b",
-    "version": [1, 0, 0],
+    "version": [1, 1, 0],
     "min_engine_version": [1, 21, 0]
   },
   "modules": [
     {
       "type": "data",
       "uuid": "7a4b2d3f-9c5e-4f6a-8b7c-8d9e0f1a2b3c",
-      "version": [1, 0, 0]
+      "version": [1, 1, 0]
     },
     {
       "type": "script",
       "language": "javascript",
       "uuid": "8b5c3e40-ad6f-4a7b-9c8d-9e0f1a2b3c4d",
-      "version": [1, 0, 0],
+      "version": [1, 1, 0],
       "entry": "scripts/main.js"
     }
   ],

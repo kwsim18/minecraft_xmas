@@ -1,6 +1,8 @@
 {
   "item.xmas.candy_blaster": "Candy Blaster",
   "item.xmas.santa_jetpack": "Santa Jetpack",
+  "item.xmas.sleigh_bell": "Sleigh Bell",
+  "entity.xmas.flying_sleigh": "Santa's Sleigh",
   "block.xmas.gift_block": "Mystery Gift Block",
   "xmas.boss.title": "Krampus is coming!",
   "xmas.boss.subtitle": "A gift gone wrong...",

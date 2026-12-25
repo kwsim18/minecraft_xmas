@@ -3,7 +3,7 @@
 	"id": "xmas",
 	"version": "${version}",
 	"name": "Christmas Pack",
-	"description": "Candy Blaster, Mystery Gift Block and Santa Jetpack — a Christmas gift pack.",
+	"description": "Candy Blaster, Mystery Gift Block, Santa Jetpack and Santa's Flying Sleigh — a Christmas gift pack.",
 	"authors": [
 		"Christmas Pack"
 	],
@@ -13,6 +13,9 @@
 	"entrypoints": {
 		"main": [
 			"com.christmas.xmas.XmasMod"
+		],
+		"client": [
+			"com.christmas.xmas.client.XmasClient"
 		]
 	},
 	"depends": {

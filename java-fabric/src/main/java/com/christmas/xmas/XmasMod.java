@@ -3,6 +3,7 @@ package com.christmas.xmas;
 import com.christmas.xmas.logic.BlasterEvents;
 import com.christmas.xmas.logic.BossEvent;
 import com.christmas.xmas.logic.JetpackTicker;
+import com.christmas.xmas.logic.SleighBellEvents;
 import net.fabricmc.api.ModInitializer;
 import net.minecraft.resources.Identifier;
 import org.slf4j.Logger;
@@ -19,11 +20,13 @@ public class XmasMod implements ModInitializer {
     @Override
     public void onInitialize() {
         ModBlocks.register();
+        ModEntities.register();
         ModItems.register();
         ModItems.registerCreativeTab();
         BlasterEvents.register();
         BossEvent.register();
         JetpackTicker.register();
-        LOGGER.info("Christmas Pack loaded: Candy Blaster, Mystery Gift Block, Santa Jetpack");
+        SleighBellEvents.register();
+        LOGGER.info("Christmas Pack loaded: Candy Blaster, Mystery Gift Block, Santa Jetpack, Flying Sleigh");
     }
 }

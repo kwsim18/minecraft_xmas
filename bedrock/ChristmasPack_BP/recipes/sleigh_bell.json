@@ -1,0 +1,16 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "xmas:sleigh_bell"
+    },
+    "tags": ["crafting_table"],
+    "pattern": [" G ", "GGG", " S "],
+    "key": {
+      "G": { "item": "minecraft:gold_ingot" },
+      "S": { "item": "minecraft:stick" }
+    },
+    "unlock": [{ "item": "minecraft:gold_ingot" }],
+    "result": { "item": "xmas:sleigh_bell", "count": 1 }
+  }
+}

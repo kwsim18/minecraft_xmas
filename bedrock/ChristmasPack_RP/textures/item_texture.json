@@ -7,6 +7,9 @@
     },
     "xmas_santa_jetpack": {
       "textures": "textures/items/santa_jetpack"
+    },
+    "xmas_sleigh_bell": {
+      "textures": "textures/items/sleigh_bell"
     }
   }
 }

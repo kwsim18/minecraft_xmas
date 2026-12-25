@@ -1,6 +1,6 @@
 // Christmas Pack — Bedrock scripting (Script API v2, @minecraft/server 2.12.0)
-// Implements: Candy Blaster, Mystery Gift Block (loot + fireworks + Krampus wave), Santa Jetpack.
-// Tuning mirrors shared-assets/spec.json.
+// Implements: Candy Blaster, Mystery Gift Block (loot + fireworks + Krampus wave),
+// Santa Jetpack, and Santa's Flying Sleigh. Tuning mirrors shared-assets/spec.json.
 
 import {
   world,
@@ -19,6 +19,17 @@ const JETPACK = {
   boostIntervalTicks: 2,
   boostVertical: 0.25,
   maxVerticalSpeed: 0.45,
+};
+
+const SLEIGH = {
+  summonCooldownTicks: 40,
+  vanishDelayTicks: 10,
+  seats: 2,
+  cruiseSpeed: 0.55,
+  acceleration: 0.18,
+  dismountSlowFallingTicks: 200,
+  trailIntervalTicks: 2,
+  jingleIntervalTicks: 20,
 };
 
 const BOSS = {
@@ -75,6 +86,8 @@ const LOOT_TIERS = [
 // ---------------------------------------------------------------------------
 const lastBlasterUse = new Map(); // player.id -> system tick of last shot
 const bossEntityIds = new Set(); // entity ids spawned as part of a Krampus wave
+const lastSleighUse = new Map(); // player.id -> system tick of last bell ring
+const activeSleighs = new Map(); // sleigh entity id -> state object
 
 function randInt(min, max) {
   return min + Math.floor(Math.random() * (max - min + 1));
@@ -382,6 +395,192 @@ system.runInterval(() => {
 }, JETPACK.boostIntervalTicks);
 
 // ---------------------------------------------------------------------------
+// Santa's Flying Sleigh
+// ---------------------------------------------------------------------------
+function isRidingSleigh(player) {
+  for (const state of activeSleighs.values()) {
+    if (state.lastRiderIds.has(player.id)) return true;
+  }
+  return false;
+}
+
+function spawnSleigh(player) {
+  const now = system.currentTick;
+  const last = lastSleighUse.get(player.id);
+  if (last !== undefined && now - last < SLEIGH.summonCooldownTicks) return;
+  if (isRidingSleigh(player)) return;
+
+  const dimension = player.dimension;
+  const loc = player.location;
+  let sleigh;
+  try {
+    sleigh = dimension.spawnEntity("xmas:flying_sleigh", {
+      x: loc.x,
+      y: loc.y + 0.15,
+      z: loc.z,
+    });
+  } catch {
+    return;
+  }
+
+  try {
+    sleigh.setRotation(player.getRotation());
+  } catch {
+    // rotation sync is cosmetic
+  }
+
+  let mounted = false;
+  try {
+    const rideable = sleigh.getComponent("minecraft:rideable");
+    mounted = rideable ? rideable.addRider(player) : false;
+  } catch {
+    mounted = false;
+  }
+  if (!mounted) {
+    try {
+      sleigh.remove();
+    } catch {
+      // ignore
+    }
+    return;
+  }
+
+  lastSleighUse.set(player.id, now);
+  activeSleighs.set(sleigh.id, {
+    driverId: player.id,
+    emptySince: undefined,
+    lastRiderIds: new Set([player.id]),
+  });
+
+  try {
+    dimension.playSound("random.orb", loc, { volume: 0.9, pitch: 1.6 });
+    dimension.spawnParticle("minecraft:endrod", { x: loc.x, y: loc.y + 0.6, z: loc.z });
+  } catch {
+    // ignore
+  }
+}
+
+function updateSleighs() {
+  if (activeSleighs.size === 0) return;
+  const now = system.currentTick;
+  const players = world.getAllPlayers();
+
+  for (const [id, state] of activeSleighs) {
+    let sleigh;
+    try {
+      sleigh = world.getEntity(id);
+    } catch {
+      sleigh = undefined;
+    }
+    if (!sleigh) {
+      activeSleighs.delete(id);
+      continue;
+    }
+
+    const dimension = sleigh.dimension;
+    const loc = sleigh.location;
+    let riders = [];
+    try {
+      const rideable = sleigh.getComponent("minecraft:rideable");
+      riders = rideable ? rideable.getRiders() : [];
+    } catch {
+      riders = [];
+    }
+
+    const currentIds = new Set(riders.map((rider) => rider.id));
+    for (const oldId of state.lastRiderIds) {
+      if (currentIds.has(oldId)) continue;
+      const rider = players.find((p) => p.id === oldId);
+      if (rider && !rider.isOnGround) {
+        try {
+          rider.addEffect("slow_falling", SLEIGH.dismountSlowFallingTicks, {
+            amplifier: 0,
+            showParticles: false,
+          });
+        } catch {
+          // ignore
+        }
+      }
+      if (state.driverId === oldId) state.driverId = undefined;
+    }
+    state.lastRiderIds = currentIds;
+
+    if (riders.length === 0) {
+      try {
+        sleigh.clearVelocity();
+      } catch {
+        // ignore
+      }
+      if (state.emptySince === undefined) state.emptySince = now;
+      if (now - state.emptySince >= SLEIGH.vanishDelayTicks) {
+        try {
+          dimension.spawnParticle("minecraft:endrod", { x: loc.x, y: loc.y + 0.4, z: loc.z });
+          dimension.spawnParticle("minecraft:endrod", { x: loc.x + 0.4, y: loc.y + 0.2, z: loc.z });
+          dimension.playSound("random.orb", loc, { volume: 0.7, pitch: 1.3 });
+        } catch {
+          // ignore
+        }
+        try {
+          sleigh.remove();
+        } catch {
+          // ignore
+        }
+        activeSleighs.delete(id);
+      }
+      continue;
+    }
+    state.emptySince = undefined;
+
+    let driver = riders.find((rider) => rider.id === state.driverId);
+    if (!driver) {
+      driver = riders[0];
+      state.driverId = driver.id;
+    }
+
+    try {
+      const view = driver.getViewDirection();
+      const current = sleigh.getVelocity();
+      const a = SLEIGH.acceleration;
+      const targetX = view.x * SLEIGH.cruiseSpeed;
+      const targetY = view.y * SLEIGH.cruiseSpeed;
+      const targetZ = view.z * SLEIGH.cruiseSpeed;
+      const nextX = current.x + (targetX - current.x) * a;
+      const nextY = current.y + (targetY - current.y) * a;
+      const nextZ = current.z + (targetZ - current.z) * a;
+      sleigh.applyImpulse({
+        x: nextX - current.x,
+        y: nextY - current.y,
+        z: nextZ - current.z,
+      });
+      sleigh.setRotation(driver.getRotation());
+    } catch {
+      // rider or sleigh became invalid this tick
+    }
+
+    if (now % SLEIGH.trailIntervalTicks === 0) {
+      try {
+        dimension.spawnParticle("minecraft:endrod", {
+          x: loc.x,
+          y: loc.y + 0.15,
+          z: loc.z,
+        });
+      } catch {
+        // ignore
+      }
+    }
+    if (now % SLEIGH.jingleIntervalTicks === 0) {
+      try {
+        dimension.playSound("random.orb", loc, { volume: 0.35, pitch: 1.8 });
+      } catch {
+        // ignore
+      }
+    }
+  }
+}
+
+system.runInterval(updateSleighs, 1);
+
+// ---------------------------------------------------------------------------
 // Custom component registration (Script API v2 startup event)
 // ---------------------------------------------------------------------------
 system.beforeEvents.startup.subscribe((event) => {
@@ -390,6 +589,13 @@ system.beforeEvents.startup.subscribe((event) => {
       const source = useEvent.source;
       if (!source || source.typeId !== "minecraft:player") return;
       fireBlaster(source);
+    },
+  });
+  event.itemComponentRegistry.registerCustomComponent("xmas:sleigh_bell", {
+    onUse(useEvent) {
+      const source = useEvent.source;
+      if (!source || source.typeId !== "minecraft:player") return;
+      spawnSleigh(source);
     },
   });
   event.blockComponentRegistry.registerCustomComponent("xmas:gift_block", giftBlockComponent);

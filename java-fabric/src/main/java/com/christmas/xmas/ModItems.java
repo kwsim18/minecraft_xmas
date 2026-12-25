@@ -36,6 +36,13 @@ public final class ModItems {
                     .useBlockDescriptionPrefix()
                     .setId(GIFT_BLOCK_ITEM_KEY)));
 
+    public static final ResourceKey<Item> SLEIGH_BELL_KEY =
+            ResourceKey.create(Registries.ITEM, XmasMod.id("sleigh_bell"));
+    public static final Item SLEIGH_BELL = Registry.register(
+            BuiltInRegistries.ITEM,
+            SLEIGH_BELL_KEY,
+            new Item(new Item.Properties().setId(SLEIGH_BELL_KEY).stacksTo(1)));
+
     private ModItems() {
     }
 
@@ -50,5 +57,7 @@ public final class ModItems {
         });
         CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.FUNCTIONAL_BLOCKS).register(output ->
                 output.accept(GIFT_BLOCK));
+        CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.TOOLS_AND_UTILITIES).register(output ->
+                output.accept(SLEIGH_BELL));
     }
 }
