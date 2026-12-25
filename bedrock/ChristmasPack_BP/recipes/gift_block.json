@@ -1,0 +1,16 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "xmas:gift_block"
+    },
+    "tags": ["crafting_table"],
+    "pattern": ["PPP", "PRP", "PPP"],
+    "key": {
+      "P": { "item": "minecraft:oak_planks" },
+      "R": { "item": "minecraft:red_dye" }
+    },
+    "unlock": [{ "item": "minecraft:oak_planks" }],
+    "result": { "item": "xmas:gift_block", "count": 1 }
+  }
+}

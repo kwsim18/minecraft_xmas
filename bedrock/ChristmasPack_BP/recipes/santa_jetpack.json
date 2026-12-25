@@ -1,0 +1,17 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "xmas:santa_jetpack"
+    },
+    "tags": ["crafting_table"],
+    "pattern": ["IRI", "IFI", "F F"],
+    "key": {
+      "I": { "item": "minecraft:iron_ingot" },
+      "R": { "item": "minecraft:redstone" },
+      "F": { "item": "minecraft:firework_rocket" }
+    },
+    "unlock": [{ "item": "minecraft:iron_ingot" }],
+    "result": { "item": "xmas:santa_jetpack", "count": 1 }
+  }
+}

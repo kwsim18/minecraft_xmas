@@ -1,0 +1,12 @@
+# IDE
+.vscode/
+.idea/
+
+# Python
+__pycache__/
+*.pyc
+
+# Logs / OS junk
+*.log
+.DS_Store
+Thumbs.db

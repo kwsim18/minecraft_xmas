@@ -1,0 +1,12 @@
+{
+  "resource_pack_name": "xmas",
+  "texture_name": "atlas.items",
+  "texture_data": {
+    "xmas_candy_blaster": {
+      "textures": "textures/items/candy_blaster"
+    },
+    "xmas_santa_jetpack": {
+      "textures": "textures/items/santa_jetpack"
+    }
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "format_version": 2,
+  "header": {
+    "name": "Christmas Pack RP",
+    "description": "Textures and visuals for the Christmas Pack (xmas)",
+    "uuid": "9c6d4f51-be70-4b8c-ad9e-0f1a2b3c4d5e",
+    "version": [1, 0, 0],
+    "min_engine_version": [1, 21, 0]
+  },
+  "modules": [
+    {
+      "type": "resources",
+      "uuid": "ad7e5062-cf81-4c9d-beaf-1a2b3c4d5e6f",
+      "version": [1, 0, 0]
+    }
+  ]
+}

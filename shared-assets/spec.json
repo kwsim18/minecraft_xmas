@@ -1,0 +1,82 @@
+{
+  "namespace": "xmas",
+  "version": "1.0.0",
+  "candy_blaster": {
+    "cooldown_ticks": 10,
+    "range": 20,
+    "damage": 4,
+    "particle": "endrod"
+  },
+  "gift_block": {
+    "sparkle_sound": "random.orb",
+    "loot_tiers": [
+      {
+        "id": "common",
+        "weight": 55,
+        "entries": [
+          { "item": "minecraft:cookie", "min": 2, "max": 4 },
+          { "item": "minecraft:snowball", "min": 4, "max": 8 },
+          { "item": "minecraft:coal", "min": 1, "max": 2 },
+          { "item": "minecraft:iron_nugget", "min": 4, "max": 8 }
+        ]
+      },
+      {
+        "id": "uncommon",
+        "weight": 28,
+        "entries": [
+          { "item": "minecraft:emerald", "min": 1, "max": 2 },
+          { "item": "minecraft:golden_apple", "min": 1, "max": 1 },
+          { "item": "minecraft:diamond", "min": 1, "max": 1 }
+        ]
+      },
+      {
+        "id": "rare",
+        "weight": 12,
+        "entries": [
+          { "item": "minecraft:diamond", "min": 2, "max": 3 },
+          { "item": "minecraft:firework_rocket", "min": 3, "max": 3 }
+        ]
+      },
+      {
+        "id": "jackpot",
+        "weight": 5,
+        "entries": [
+          { "item": "minecraft:netherite_ingot", "min": 1, "max": 1 }
+        ]
+      }
+    ],
+    "boss_chance": 0.08,
+    "boss": {
+      "evoker_type": "minecraft:evoker",
+      "vindicator_type": "minecraft:vindicator",
+      "boss_name": "Krampus",
+      "minion_name": "Krampus Minion",
+      "minion_count": 3,
+      "effect_duration_ticks": 600,
+      "bonus_drops": [
+        { "item": "minecraft:netherite_ingot", "min": 1, "max": 1 },
+        { "item": "minecraft:diamond", "min": 2, "max": 2 }
+      ]
+    }
+  },
+  "santa_jetpack": {
+    "boost_interval_ticks": 2,
+    "boost_impulse": 0.12,
+    "max_vertical_speed": 0.45,
+    "protection": 6
+  },
+  "recipes": {
+    "candy_blaster": {
+      "pattern": ["DGD", " S ", " S "],
+      "key": { "D": "red_dye", "G": "gold_ingot", "S": "stick" }
+    },
+    "gift_block": {
+      "pattern": ["PPP", "PRP", "PPP"],
+      "key": { "P": "oak_planks", "R": "red_dye" }
+    },
+    "santa_jetpack": {
+      "pattern": ["IRI", "IFI", "F F"],
+      "key": { "I": "iron_ingot", "R": "redstone", "F": "firework_rocket" }
+    }
+  }
+}

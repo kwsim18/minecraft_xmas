@@ -1,0 +1,7 @@
+{
+  "format_version": [1, 1, 0],
+  "xmas:gift_block": {
+    "textures": "xmas_gift_block",
+    "sound": "wood"
+  }
+}
