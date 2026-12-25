@@ -24,7 +24,7 @@
   "dependencies": [
     {
       "uuid": "9c6d4f51-be70-4b8c-ad9e-0f1a2b3c4d5e",
-      "version": [1, 0, 0]
+      "version": [1, 1, 0]
     },
     {
       "module_name": "@minecraft/server",
